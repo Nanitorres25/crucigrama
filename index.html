@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crucigrama Andrea</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1120;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      padding: 24px 28px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 4px;
+      letter-spacing: 0.12em;
+      font-size: 22px;
+      text-transform: uppercase;
+      color: #f9fafb;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .noche-label {
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    .noche-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .noche-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 50px);
+      gap: 6px;
+    }
+
+    .noche-cell {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: radial-gradient(circle at top left, #1d2438, #020617);
+      box-shadow: inset 0 0 10px rgba(15, 23, 42, 0.9);
+    }
+
+    .noche-cell.revealed {
+      border-color: #22c55e;
+      box-shadow:
+        0 0 10px rgba(34, 197, 94, 0.6),
+        inset 0 0 10px rgba(21, 128, 61, 0.7);
+      color: #bbf7d0;
+    }
+
+    .preguntas {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .pregunta {
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid rgba(75, 85, 99, 0.6);
+      opacity: 0.35;
+      transform: scale(0.99);
+      transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        border-color 0.2s ease;
+      display: none;
+    }
+
+    .pregunta.activa {
+      opacity: 1;
+      transform: scale(1);
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
+    }
+
+    .pregunta.resuelta {
+      opacity: 0.8;
+      border-color: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+    }
+
+    .pregunta-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .pregunta-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #e5e7eb;
+    }
+
+    .pregunta-body {
+      font-size: 14px;
+      color: #d1d5db;
+      margin-bottom: 8px;
+    }
+
+    .pregunta-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .mensaje {
+      font-size: 13px;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    .mensaje.ok {
+      color: #4ade80;
+    }
+
+    .mensaje.error {
+      color: #f97373;
+    }
+
+    .footer {
+      margin-top: 18px;
+      font-size: 13px;
+      text-align: center;
+      color: #9ca3af;
+      min-height: 18px;
+    }
+
+    .footer span {
+      color: #facc15;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CRUCIGRAMA</h1>
+    <p class="subtitle">Resuelve cada pista para ir desbloqueando la siguiente. Te dará la palabra para tu regalo</p>
+
+    <div class="top-bar">
+      <div class="noche-label">PALABRA CENTRAL</div>
+    </div>
+
+    <div class="noche-wrapper">
+      <div class="noche-grid" id="noche-grid"></div>
+    </div>
+
+    <div class="preguntas">
+      <!-- Pista 1: Impaciente → E -->
+      <div class="pregunta" id="pregunta-0">
+        <div class="pregunta-header">
+          <div class="pregunta-title">Pista 1</div>
+        </div>
+        <div class="pregunta-body">
+          Lo eres de base, aunque me digas que no ;)
+        </div>
+        <div class="pregunta-input-row">
+          <input type="text" id="respuesta-0" placeholder="Escribe la palabra completa" autocomplete="off" />
+          <button id="btn-0">Comprobar</button>
+        </div>
+        <div class="mensaje" id="mensaje-0"></div>
+      </div>
+
+      <!-- Pista 2: Follar → O -->
+      <div class="pregunta" id="pregunta-1">
+        <div class="pregunta-header">
+          <div class="pregunta-title">Pista 2</div>
+        </div>
+        <div class="pregunta-body">
+          Casi parece un castigo, ¿me quieres dejar 1 puto mes sin ______ ?
+        </div>
+        <div class="pregunta-input-row">
+          <input type="text" id="respuesta-1" placeholder="Escribe la palabra completa" autocomplete="off" />
+          <button id="btn-1">Comprobar</button>
+        </div>
+        <div class="mensaje" id="mensaje-1"></div>
+      </div>
+
+      <!-- Pista 3: Carme → C -->
+      <div class="pregunta" id="pregunta-2">
+        <div class="pregunta-header">
+          <div class="pregunta-title">Pista 3</div>
+        </div>
+        <div class="pregunta-body">
+          Una de tus mejores amigas, has estado con ella hace poco, ¿No? ;)
+        </div>
+        <div class="pregunta-input-row">
+          <input type="text" id="respuesta-2" placeholder="Escribe la palabra completa" autocomplete="off" />
+          <button id="btn-2">Comprobar</button>
+        </div>
+        <div class="mensaje" id="mensaje-2"></div>
+      </div>
+
+      <!-- Pista 4: Examen → N -->
+      <div class="pregunta" id="pregunta-3">
+        <div class="pregunta-header">
+          <div class="pregunta-title">Pista 4</div>
+        </div>
+        <div class="pregunta-body">
+          No tendrás uno hoy?
+        </div>
+        <div class="pregunta-input-row">
+          <input type="text" id="respuesta-3" placeholder="Escribe la palabra completa" autocomplete="off" />
+          <button id="btn-3">Comprobar</button>
+        </div>
+        <div class="mensaje" id="mensaje-3"></div>
+      </div>
+
+      <!-- Pista 5: Bizcochito → H -->
+      <div class="pregunta" id="pregunta-4">
+        <div class="pregunta-header">
+          <div class="pregunta-title">Pista 5</div>
+        </div>
+        <div class="pregunta-body">
+          Apodo dulce para alguien muy rico… como un pastelito. Así me llamas tú :)
+        </div>
+        <div class="pregunta-input-row">
+          <input type="text" id="respuesta-4" placeholder="Escribe la palabra completa" autocomplete="off" />
+          <button id="btn-4">Comprobar</button>
+        </div>
+        <div class="mensaje" id="mensaje-4"></div>
+      </div>
+    </div>
+
+    <div class="footer" id="footer-msg">
+      <!-- aquí solo se mostrará el tiempo o el mensaje final -->
+    </div>
+  </div>
+
+  <script>
+    // ⏱️ Cambia esta constante para modificar el tiempo de espera
+    const LOCK_TIME_MINUTES = 90;
+    const LOCK_TIME_MS = LOCK_TIME_MINUTES * 60 * 1000;
+
+    // Configuración NOCHE
+    // posiciones: 0 1 2 3 4 → N O C H E
+    const pasos = [
+      { solucion: "impaciente", letra: "E", posicion: 4 },
+      { solucion: "follar",     letra: "O", posicion: 1 },
+      { solucion: "carme",      letra: "C", posicion: 2 },
+      { solucion: "examen",     letra: "N", posicion: 0 },
+      { solucion: "bizcochito", letra: "H", posicion: 3 }
+    ];
+
+    const letrasNoche = ["_", "_", "_", "_", "_"];
+
+    function normalizar(texto) {
+      return texto
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function renderNoche() {
+      const grid = document.getElementById("noche-grid");
+      grid.innerHTML = "";
+      letrasNoche.forEach((letra) => {
+        const cell = document.createElement("div");
+        cell.className = "noche-cell" + (letra !== "_" ? " revealed" : "");
+        cell.textContent = letra === "_" ? "" : letra;
+        grid.appendChild(cell);
+      });
+    }
+
+    // --- helpers de estado en localStorage ---
+    function setSolved(index) {
+      localStorage.setItem("cruci_step_" + index + "_solved", "1");
+    }
+
+    function isSolved(index) {
+      return localStorage.getItem("cruci_step_" + index + "_solved") === "1";
+    }
+
+    function setUnlockTime(index, timestamp) {
+      localStorage.setItem("cruci_step_" + index + "_unlockAt", String(timestamp));
+    }
+
+    function getUnlockTime(index) {
+      const v = localStorage.getItem("cruci_step_" + index + "_unlockAt");
+      if (!v) return null;
+      const n = parseInt(v, 10);
+      return isNaN(n) ? null : n;
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString("es-ES", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function updateUI() {
+      const now = Date.now();
+      const footer = document.getElementById("footer-msg");
+
+      // Actualizar NOCHE
+      for (let i = 0; i < pasos.length; i++) {
+        if (isSolved(i)) {
+          letrasNoche[pasos[i].posicion] = pasos[i].letra;
+        } else {
+          letrasNoche[pasos[i].posicion] = "_";
+        }
+      }
+      renderNoche();
+
+      let footerMessage = "";
+
+      pasos.forEach((paso, index) => {
+        const cont = document.getElementById(`pregunta-${index}`);
+        const input = document.getElementById(`respuesta-${index}`);
+        const btn = document.getElementById(`btn-${index}`);
+        const mensaje = document.getElementById(`mensaje-${index}`);
+
+        if (!cont || !input || !btn) return;
+
+        cont.classList.remove("activa", "resuelta");
+        input.disabled = false;
+        btn.disabled = false;
+
+        // Pista 0: siempre visible
+        if (index === 0) {
+          cont.style.display = "block";
+          if (isSolved(index)) {
+            cont.classList.add("resuelta");
+            input.disabled = true;
+            btn.disabled = true;
+            if (mensaje) {
+              mensaje.textContent = "¡Correcto!";
+              mensaje.className = "mensaje ok";
+            }
+          } else {
+            cont.classList.add("activa");
+          }
+          return;
+        }
+
+        // Para el resto, depende de la anterior
+        if (!isSolved(index - 1)) {
+          cont.style.display = "none";
+          return;
+        }
+
+        const unlockAt = getUnlockTime(index);
+
+        if (!unlockAt || now >= unlockAt) {
+          // Ya está disponible
+          cont.style.display = "block";
+          if (isSolved(index)) {
+            cont.classList.add("resuelta");
+            input.disabled = true;
+            btn.disabled = true;
+            if (mensaje) {
+              mensaje.textContent = "¡Correcto!";
+              mensaje.className = "mensaje ok";
+            }
+          } else {
+            cont.classList.add("activa");
+          }
+        } else {
+          // Bloqueada aún
+          cont.style.display = "none";
+          const timeStr = formatTime(unlockAt);
+          footerMessage = `La siguiente pista estará disponible a las <span>${timeStr}</span>.`;
+        }
+
+        // Mensaje final si ya está todo resuelto
+        if (index === pasos.length - 1 && isSolved(index)) {
+          footerMessage = 'Has descubierto la palabra central ✨';
+        }
+      });
+
+      footer.innerHTML = footerMessage;
+    }
+
+    function iniciar() {
+      renderNoche();
+
+      // Listeners para cada pista
+      pasos.forEach((paso, index) => {
+        const btn = document.getElementById(`btn-${index}`);
+        const input = document.getElementById(`respuesta-${index}`);
+        const mensaje = document.getElementById(`mensaje-${index}`);
+
+        if (!btn || !input) return;
+
+        const comprobar = () => {
+          const valor = normalizar(input.value);
+          const solucion = normalizar(paso.solucion);
+
+          if (valor === solucion) {
+            setSolved(index);
+            letrasNoche[paso.posicion] = paso.letra;
+            renderNoche();
+
+            if (mensaje) {
+              mensaje.textContent = "¡Correcto!";
+              mensaje.className = "mensaje ok";
+            }
+
+            input.disabled = true;
+            btn.disabled = true;
+
+            const siguienteIndex = index + 1;
+            if (siguienteIndex < pasos.length) {
+              const unlockAt = Date.now() + LOCK_TIME_MS;
+              setUnlockTime(siguienteIndex, unlockAt);
+              const footer = document.getElementById("footer-msg");
+              footer.innerHTML =
+                `La siguiente pista estará disponible a las <span>${formatTime(unlockAt)}</span>.`;
+            } else {
+              const footer = document.getElementById("footer-msg");
+              footer.innerHTML =
+                "Has descubierto la palabra central ✨";
+            }
+
+            updateUI();
+          } else {
+            if (mensaje) {
+              mensaje.textContent = "No es correcto, prueba otra vez 😉";
+              mensaje.className = "mensaje error";
+            }
+          }
+        };
+
+        btn.addEventListener("click", comprobar);
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            comprobar();
+          }
+        });
+      });
+
+      // Cargar estado guardado
+      updateUI();
+
+      // Por si deja la página abierta, cada 30s revisa si ha pasado el tiempo
+      setInterval(updateUI, 30000);
+    }
+
+    document.addEventListener("DOMContentLoaded", iniciar);
+  </script>
+</body>
+</html>
